@@ -1,3 +1,7 @@
+## Project Playbook
+
+Read [`PLAYBOOK.md`](./PLAYBOOK.md) first for the project's goal (learning Git & GitHub with CodeWithHarry), learner context, session guidelines, and progress log.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
