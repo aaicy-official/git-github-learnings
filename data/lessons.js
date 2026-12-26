@@ -7,7 +7,7 @@
 
 export const PHASES = [
   {
-    id: "foundations",
+    id: "Foundations",
     label: "Phase 01",
     title: "Foundations & Setup",
     accent: "ember",
