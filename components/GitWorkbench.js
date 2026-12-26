@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LESSONS, PHASES } from "@/data/lessons";
 
 const STORAGE_COMPLETED_KEY = "ahmed-git-studio-completed-v1";
@@ -37,32 +37,47 @@ function useStoredJson(key, fallbackSerialized) {
   }, [raw, fallbackSerialized]);
 }
 
-const PHASE_STYLES = {
-  ember: {
-    badge: "border-[#F05032]/40 bg-[#F05032]/12 text-[#FF856D]",
-    dot: "bg-[#F05032]",
-    ring: "ring-[#F05032]/35",
-  },
-  emerald: {
-    badge: "border-[#22C55E]/40 bg-[#22C55E]/12 text-[#6EE7A0]",
-    dot: "bg-[#22C55E]",
-    ring: "ring-[#22C55E]/35",
-  },
-  amber: {
-    badge: "border-[#F59E0B]/40 bg-[#F59E0B]/12 text-[#FCD34D]",
-    dot: "bg-[#F59E0B]",
-    ring: "ring-[#F59E0B]/35",
-  },
-  sky: {
-    badge: "border-[#38BDF8]/40 bg-[#38BDF8]/12 text-[#7DD3FC]",
-    dot: "bg-[#38BDF8]",
-    ring: "ring-[#38BDF8]/35",
-  },
-};
+/**
+ * Calm inline text renderer:
+ * - **term** -> bold emphasis (#111827) for key words
+ * - `code` -> soft gray monospace pill without heavy borders
+ */
+function FormattedText({ text }) {
+  if (!text) return null;
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+
+  return tokens.map((token, idx) => {
+    if (token.startsWith("**") && token.endsWith("**")) {
+      return (
+        <strong key={idx} className="font-semibold text-[#111827]">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (token.startsWith("`") && token.endsWith("`")) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-[#EFF2F6] px-1.5 py-0.5 font-mono-code text-[0.86em] font-medium text-[#111827]"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={idx}>{token}</span>;
+  });
+}
 
 function BranchIcon({ className = "w-4 h-4" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <circle cx="6" cy="6" r="3" />
       <circle cx="18" cy="9" r="3" />
       <circle cx="6" cy="18" r="3" />
@@ -74,7 +89,14 @@ function BranchIcon({ className = "w-4 h-4" }) {
 
 function CopyIcon({ className = "w-4 h-4" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <rect x="9" y="9" width="13" height="13" rx="2" />
       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
     </svg>
@@ -83,7 +105,14 @@ function CopyIcon({ className = "w-4 h-4" }) {
 
 function CheckIcon({ className = "w-4 h-4" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+    >
       <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -91,7 +120,14 @@ function CheckIcon({ className = "w-4 h-4" }) {
 
 function TerminalIcon({ className = "w-4 h-4" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <polyline points="4 17 10 11 4 5" strokeLinecap="round" strokeLinejoin="round" />
       <line x1="12" y1="19" x2="20" y2="19" strokeLinecap="round" />
     </svg>
@@ -100,24 +136,21 @@ function TerminalIcon({ className = "w-4 h-4" }) {
 
 function SearchIcon({ className = "w-4 h-4" }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" strokeLinecap="round" />
     </svg>
   );
 }
 
-function AlertIcon({ className = "w-4 h-4" }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-      <line x1="12" y1="9" x2="12" y2="13" strokeLinecap="round" />
-      <line x1="12" y1="17" x2="12.01" y2="17" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CommandCard({ item }) {
+function CommandRow({ item }) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -131,31 +164,36 @@ function CommandCard({ item }) {
   }
 
   return (
-    <div className="group rounded-xl border border-[#212834] bg-[#0D1117] p-4 transition-colors hover:border-[#344054]">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#98A4B5]">
-            {item.label}
+    <div className="py-4 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="text-[0.9375rem] font-semibold text-[#111827]">
+          {item.label}
+        </div>
+        <span className="text-[0.8125rem] text-[#525E6E]">
+          <FormattedText text={item.detail} />
+        </span>
+      </div>
+
+      <div className="terminal-well mt-2.5 flex items-center justify-between gap-3 rounded-xl px-4 py-2.5">
+        <div className="flex items-center gap-2.5 overflow-x-auto font-mono-code text-[0.8125rem] sm:text-sm">
+          <span aria-hidden="true" className="select-none font-bold text-[#FF7A59]">
+            $
           </span>
-          <p className="mt-1 text-sm text-[#98A4B5] leading-relaxed">{item.detail}</p>
+          <code className="whitespace-nowrap text-[#F3F4F6]">{item.cmd}</code>
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={`Copy command ${item.cmd}`}
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+          aria-label={`Copy command: ${item.cmd}`}
+          className={`studio-interactive shrink-0 inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
             copied
-              ? "border-[#22C55E]/50 bg-[#22C55E]/15 text-[#6EE7A0]"
-              : "border-[#283140] bg-[#141922] text-[#CBD5E1] hover:border-[#F05032]/50 hover:text-white"
+              ? "border-[#22C55E] bg-[#14532D] text-[#DCFCE7]"
+              : "border-[#374151] bg-[#242936] text-[#E5E7EB] hover:border-[#6B7280] hover:text-white"
           }`}
         >
           {copied ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />}
-          {copied ? "Copied" : "Copy"}
+          <span>{copied ? "Copied" : "Copy"}</span>
         </button>
-      </div>
-      <div className="mt-3 flex items-center gap-2.5 overflow-x-auto rounded-lg border border-[#1B222D] bg-[#080A0E] px-3.5 py-2.5 font-mono-code text-xs sm:text-[13px]">
-        <span className="select-none text-[#F05032] font-bold">$</span>
-        <code className="text-[#E6EDF3] whitespace-nowrap">{item.cmd}</code>
       </div>
     </div>
   );
@@ -168,7 +206,16 @@ const INITIAL_SANDBOX_FILES = [
 ];
 
 const INITIAL_COMMITS = [
-  { hash: "f6e732c", message: "Initial commit from Create Next App", files: ["package.json", "app/page.js"] },
+  {
+    hash: "731b2bb",
+    message: "feat: add Git & GitHub Studio app and playbook",
+    files: ["PLAYBOOK.md", "components/GitWorkbench.js"],
+  },
+  {
+    hash: "f6e732c",
+    message: "Initial commit from Create Next App",
+    files: ["package.json", "app/page.js"],
+  },
 ];
 
 function makeShortHash(message, sequence) {
@@ -181,12 +228,13 @@ function makeShortHash(message, sequence) {
 }
 
 function GitLifecycleSimulator() {
+  const commitInputId = useId();
   const [files, setFiles] = useState(INITIAL_SANDBOX_FILES);
   const [commits, setCommits] = useState(INITIAL_COMMITS);
-  const [pushedCount, setPushedCount] = useState(1);
+  const [pushedCount, setPushedCount] = useState(2);
   const [commitMsg, setCommitMsg] = useState("feat: update hero greeting for Ahmed");
   const [terminalLog, setTerminalLog] = useState([
-    "Initialized git-github-learnings simulator on branch master",
+    "Ready on branch main (tag v1.0 -> 731b2bb)",
   ]);
 
   const modifiedFiles = files.filter((f) => f.status === "modified");
@@ -194,21 +242,21 @@ function GitLifecycleSimulator() {
   const unpushedCommits = commits.length - pushedCount;
 
   function appendLog(line) {
-    setTerminalLog((prev) => [line, ...prev].slice(0, 6));
+    setTerminalLog((prev) => [line, ...prev].slice(0, 5));
   }
 
   function modifyFile(fileName) {
     setFiles((prev) =>
       prev.map((f) => (f.name === fileName ? { ...f, status: "modified" } : f))
     );
-    appendLog(`Edited ${fileName} in Working Directory -> git status shows modified (red)`);
+    appendLog(`Edited ${fileName} -> Working Directory shows modified`);
   }
 
   function stageFile(fileName) {
     setFiles((prev) =>
       prev.map((f) => (f.name === fileName ? { ...f, status: "staged" } : f))
     );
-    appendLog(`$ git add ${fileName} -> moved to Staging Area (green)`);
+    appendLog(`$ git add ${fileName} -> moved to Staging Area`);
   }
 
   function unstageFile(fileName) {
@@ -236,83 +284,86 @@ function GitLifecycleSimulator() {
     setFiles((prev) =>
       prev.map((f) => (f.status === "staged" ? { ...f, status: "clean" } : f))
     );
-    appendLog(`$ git commit -m "${msg}" -> created [${hash}]`);
+    appendLog(`$ git commit -m "${msg}" -> saved [${hash}]`);
   }
 
   function pushToOrigin() {
     if (unpushedCommits <= 0) return;
     setPushedCount(commits.length);
-    appendLog(`$ git push origin master -> synced ${unpushedCommits} commit(s) to GitHub`);
+    appendLog(`$ git push origin main -> uploaded ${unpushedCommits} commit(s) to GitHub`);
   }
 
   function resetSimulator() {
     setFiles(INITIAL_SANDBOX_FILES);
     setCommits(INITIAL_COMMITS);
-    setPushedCount(1);
+    setPushedCount(2);
     setCommitMsg("feat: update hero greeting for Ahmed");
-    setTerminalLog(["Simulator reset to clean working tree (1 initial commit)."]);
+    setTerminalLog(["Simulator reset (2 synced commits)."]);
   }
 
   return (
-    <div className="space-y-6 animate-enter">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#212834] bg-[#10141A] p-5">
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#F05032]/35 bg-[#F05032]/10 px-3 py-1 text-xs font-medium text-[#FF856D]">
-            Interactive Mental Model
-          </span>
-          <h2 className="mt-2 font-display text-2xl font-bold text-white">
-            Watch How Files Travel Through Git
+    <div className="mx-auto max-w-[1080px] space-y-6 animate-enter">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-6">
+        <div className="space-y-1">
+          <span className="text-xs font-semibold text-[#D9381E]">Interactive Mental Model</span>
+          <h2 className="lesson-hero-title font-bold text-[#111827]">
+            How Files Move Through Git
           </h2>
-          <p className="mt-1 text-sm text-[#98A4B5]">
-            Click edits, <code className="font-mono-code text-[#E6EDF3]">git add</code>,{" "}
-            <code className="font-mono-code text-[#E6EDF3]">git commit</code>, and{" "}
-            <code className="font-mono-code text-[#E6EDF3]">git push</code> to see how the 4 areas stay in sync.
+          <p className="prose-measure text-sm text-[#4B5563]">
+            Follow the 4 columns left to right:{" "}
+            <strong className="font-semibold text-[#111827]">Edit</strong> &rarr;{" "}
+            <code className="rounded bg-[#EFF2F6] px-1.5 py-0.5 font-mono-code text-xs text-[#111827]">
+              git add
+            </code>{" "}
+            &rarr;{" "}
+            <code className="rounded bg-[#EFF2F6] px-1.5 py-0.5 font-mono-code text-xs text-[#111827]">
+              git commit
+            </code>{" "}
+            &rarr;{" "}
+            <code className="rounded bg-[#EFF2F6] px-1.5 py-0.5 font-mono-code text-xs text-[#111827]">
+              git push
+            </code>
+            .
           </p>
         </div>
         <button
           type="button"
           onClick={resetSimulator}
-          className="rounded-xl border border-[#283140] bg-[#161B23] px-4 py-2 text-xs font-semibold text-[#CBD5E1] transition-colors hover:border-[#F05032]/50 hover:text-white cursor-pointer"
+          className="studio-interactive min-h-10 rounded-xl border border-[#94A3B8] bg-white px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F1F3F6] cursor-pointer"
         >
-          Reset Simulator
+          Reset Sandbox
         </button>
       </div>
 
-      {/* 4-column pipeline */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
+      {/* 4-step pipeline */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {/* 1. Working Directory */}
-        <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-4 flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
-                1. Working Directory
-              </span>
-              <span className="rounded-md bg-[#161B23] px-2 py-0.5 font-mono-code text-[11px] text-[#98A4B5]">
-                {modifiedFiles.length} modified
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#111827]">1. Working Files</h3>
+              <span className="text-xs font-medium text-[#525E6E]">
+                {modifiedFiles.length} edited
               </span>
             </div>
-            <p className="mt-1.5 text-xs text-[#98A4B5]">
-              Click any file below to simulate editing it in VS Code.
-            </p>
-            <div className="mt-4 space-y-2">
+            <p className="mt-1 text-xs text-[#525E6E]">Your editable files on disk.</p>
+            <div className="mt-4 space-y-2.5">
               {files.map((file) => (
                 <div
                   key={file.name}
-                  className="flex items-center justify-between rounded-xl border border-[#1E2531] bg-[#0B0E13] px-3 py-2.5"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[#F6F7F9] px-3 py-2.5"
                 >
                   <div className="min-w-0">
-                    <div className="truncate font-mono-code text-xs text-[#E6EDF3]">
+                    <div className="truncate font-mono-code text-xs font-semibold text-[#111827]">
                       {file.name}
                     </div>
-                    <div className="mt-0.5 text-[11px]">
-                      {file.status === "clean" && (
-                        <span className="text-[#657082]">clean (unchanged)</span>
-                      )}
+                    <div className="mt-0.5 text-[0.75rem] font-medium">
+                      {file.status === "clean" && <span className="text-[#525E6E]">Clean</span>}
                       {file.status === "modified" && (
-                        <span className="text-[#F59E0B]">modified (unstaged)</span>
+                        <span className="text-[#B45309]">● Modified</span>
                       )}
                       {file.status === "staged" && (
-                        <span className="text-[#22C55E]">staged for commit</span>
+                        <span className="text-[#15803D]">✓ Staged</span>
                       )}
                     </div>
                   </div>
@@ -320,7 +371,7 @@ function GitLifecycleSimulator() {
                     <button
                       type="button"
                       onClick={() => modifyFile(file.name)}
-                      className="shrink-0 rounded-lg border border-[#2A3342] bg-[#161B23] px-2.5 py-1 text-[11px] font-medium text-[#E6EDF3] hover:border-[#F59E0B]/60 cursor-pointer"
+                      className="studio-interactive shrink-0 min-h-8 rounded-lg border border-[#94A3B8] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] hover:bg-[#EFF2F6] cursor-pointer"
                     >
                       Edit
                     </button>
@@ -328,12 +379,12 @@ function GitLifecycleSimulator() {
                     <button
                       type="button"
                       onClick={() => stageFile(file.name)}
-                      className="shrink-0 rounded-lg border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 py-1 text-[11px] font-medium text-[#6EE7A0] hover:bg-[#22C55E]/25 cursor-pointer"
+                      className="studio-interactive shrink-0 min-h-8 rounded-lg border border-[#16A34A] bg-[#F0FDF4] px-2.5 py-1 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7] cursor-pointer"
                     >
                       git add
                     </button>
                   ) : (
-                    <span className="text-[11px] font-mono-code text-[#22C55E]">staged ✓</span>
+                    <span className="text-xs font-semibold text-[#15803D]">Ready</span>
                   )}
                 </div>
               ))}
@@ -344,42 +395,41 @@ function GitLifecycleSimulator() {
             type="button"
             disabled={modifiedFiles.length === 0}
             onClick={stageAll}
-            className="mt-4 w-full rounded-xl border border-[#22C55E]/40 bg-[#22C55E]/15 py-2 font-mono-code text-xs font-semibold text-[#6EE7A0] transition hover:bg-[#22C55E]/25 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="studio-interactive mt-5 w-full min-h-10 rounded-xl bg-[#15803D] py-2 font-mono-code text-xs font-semibold text-white hover:bg-[#166534] disabled:bg-[#EFF2F6] disabled:text-[#6B7280] disabled:cursor-not-allowed cursor-pointer"
           >
             git add .
           </button>
-        </div>
+        </section>
 
         {/* 2. Staging Area */}
-        <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-4 flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#22C55E]">
-                2. Staging Area
-              </span>
-              <span className="rounded-md bg-[#161B23] px-2 py-0.5 font-mono-code text-[11px] text-[#98A4B5]">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#111827]">2. Staging Tray</h3>
+              <span className="text-xs font-medium text-[#15803D]">
                 {stagedFiles.length} ready
               </span>
             </div>
-            <p className="mt-1.5 text-xs text-[#98A4B5]">
-              Files waiting in the tray for your next commit snapshot.
-            </p>
-            <div className="mt-4 space-y-2">
+            <p className="mt-1 text-xs text-[#525E6E]">Files picked for the next commit.</p>
+            <div className="mt-4 space-y-2.5">
               {stagedFiles.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#262F3D] p-5 text-center text-xs text-[#657082]">
-                  Staging tray is empty. Run <code className="font-mono-code text-[#98A4B5]">git add</code> on a modified file.
+                <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F6F7F9] p-5 text-center text-xs text-[#525E6E]">
+                  Empty. Stage an edited file with{" "}
+                  <code className="font-mono-code font-semibold text-[#111827]">git add</code>.
                 </div>
               ) : (
                 stagedFiles.map((file) => (
                   <div
                     key={file.name}
-                    className="flex items-center justify-between rounded-xl border border-[#22C55E]/35 bg-[#22C55E]/8 px-3 py-2.5"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-[#F0FDF4] px-3 py-2.5"
                   >
-                    <span className="font-mono-code text-xs text-[#6EE7A0]">{file.name}</span>
+                    <span className="font-mono-code text-xs font-semibold text-[#15803D]">
+                      {file.name}
+                    </span>
                     <button
                       type="button"
                       onClick={() => unstageFile(file.name)}
-                      className="rounded-lg border border-[#2E3848] bg-[#141922] px-2 py-1 text-[11px] text-[#CBD5E1] hover:text-white cursor-pointer"
+                      className="studio-interactive min-h-8 rounded-lg border border-[#94A3B8] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] hover:bg-[#F1F3F6] cursor-pointer"
                     >
                       Unstage
                     </button>
@@ -389,56 +439,53 @@ function GitLifecycleSimulator() {
             </div>
           </div>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-5 space-y-2">
+            <label htmlFor={commitInputId} className="block text-xs font-semibold text-[#374151]">
+              Commit Message
+            </label>
             <input
+              id={commitInputId}
               type="text"
               value={commitMsg}
               onChange={(e) => setCommitMsg(e.target.value)}
               placeholder="Commit message..."
-              className="w-full rounded-xl border border-[#252D3B] bg-[#080A0E] px-3 py-2 font-mono-code text-xs text-[#E6EDF3] outline-none focus:border-[#F05032]"
+              className="w-full min-h-10 rounded-xl border border-[#94A3B8] bg-white px-3 py-2 font-mono-code text-xs text-[#111827]"
             />
             <button
               type="button"
               disabled={stagedFiles.length === 0}
               onClick={commitStaged}
-              className="w-full rounded-xl bg-[#F05032] py-2 font-mono-code text-xs font-semibold text-white transition hover:bg-[#FF6447] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="studio-interactive w-full min-h-10 rounded-xl bg-[#D9381E] py-2 font-mono-code text-xs font-semibold text-white hover:bg-[#B82D17] disabled:bg-[#EFF2F6] disabled:text-[#6B7280] disabled:cursor-not-allowed cursor-pointer"
             >
               git commit -m &quot;...&quot;
             </button>
           </div>
-        </div>
+        </section>
 
         {/* 3. Local Repository (.git) */}
-        <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-4 flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#FF856D]">
-                3. Local Repo (.git)
-              </span>
-              <span className="rounded-md bg-[#161B23] px-2 py-0.5 font-mono-code text-[11px] text-[#98A4B5]">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#111827]">3. Local Repo (.git)</h3>
+              <span className="text-xs font-medium text-[#525E6E]">
                 {commits.length} commits
               </span>
             </div>
-            <p className="mt-1.5 text-xs text-[#98A4B5]">
-              Immutable commit history on <code className="font-mono-code text-[#E6EDF3]">master</code>.
+            <p className="mt-1 text-xs text-[#525E6E]">
+              Saved snapshots on <code className="font-mono-code text-[#111827]">main</code>.
             </p>
-            <div className="mt-4 max-h-60 space-y-2 overflow-y-auto pr-1">
+            <div className="curriculum-scroll mt-4 max-h-56 space-y-2 overflow-y-auto pr-1">
               {commits.map((c, idx) => (
-                <div
-                  key={c.hash}
-                  className="rounded-xl border border-[#222936] bg-[#0B0E13] p-3"
-                >
+                <div key={c.hash} className="rounded-xl bg-[#F6F7F9] p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-code text-[11px] font-semibold text-[#FF856D]">
+                    <span className="font-mono-code text-xs font-semibold text-[#D9381E]">
                       {c.hash}
                     </span>
                     {idx === 0 && (
-                      <span className="rounded bg-[#F05032]/20 px-1.5 py-0.5 font-mono-code text-[10px] text-[#FF856D]">
-                        HEAD
-                      </span>
+                      <span className="text-[0.6875rem] font-semibold text-[#D9381E]">HEAD</span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs font-medium text-[#E6EDF3]">{c.message}</p>
+                  <p className="mt-1 text-xs font-medium text-[#111827]">{c.message}</p>
                 </div>
               ))}
             </div>
@@ -448,65 +495,55 @@ function GitLifecycleSimulator() {
             type="button"
             disabled={unpushedCommits <= 0}
             onClick={pushToOrigin}
-            className="mt-4 w-full rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 py-2 font-mono-code text-xs font-semibold text-[#7DD3FC] transition hover:bg-[#38BDF8]/25 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="studio-interactive mt-5 w-full min-h-10 rounded-xl bg-[#0369A1] py-2 font-mono-code text-xs font-semibold text-white hover:bg-[#075985] disabled:bg-[#EFF2F6] disabled:text-[#6B7280] disabled:cursor-not-allowed cursor-pointer"
           >
             {unpushedCommits > 0
-              ? `git push origin master (${unpushedCommits} ahead)`
-              : "Up to date with origin"}
+              ? `git push (${unpushedCommits} new)`
+              : "Synced with origin"}
           </button>
-        </div>
+        </section>
 
         {/* 4. GitHub Remote */}
-        <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-4 flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
-                4. GitHub (origin)
-              </span>
-              <span className="rounded-md bg-[#161B23] px-2 py-0.5 font-mono-code text-[11px] text-[#7DD3FC]">
-                {pushedCount} synced
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[#111827]">4. GitHub (origin)</h3>
+              <span className="text-xs font-medium text-[#0369A1]">{pushedCount} online</span>
             </div>
-            <p className="mt-1.5 text-xs text-[#98A4B5]">
-              Remote commits visible on github.com after <code className="font-mono-code text-[#E6EDF3]">git push</code>.
-            </p>
-            <div className="mt-4 max-h-60 space-y-2 overflow-y-auto pr-1">
+            <p className="mt-1 text-xs text-[#525E6E]">Visible on github.com after push.</p>
+            <div className="curriculum-scroll mt-4 max-h-56 space-y-2 overflow-y-auto pr-1">
               {commits.slice(commits.length - pushedCount).map((c) => (
-                <div
-                  key={`remote-${c.hash}`}
-                  className="rounded-xl border border-[#38BDF8]/25 bg-[#0B1219] p-3"
-                >
-                  <span className="font-mono-code text-[11px] text-[#7DD3FC]">{c.hash}</span>
-                  <p className="mt-1 text-xs text-[#E6EDF3]">{c.message}</p>
+                <div key={`remote-${c.hash}`} className="rounded-xl bg-[#F0F9FF] p-3">
+                  <span className="font-mono-code text-xs font-semibold text-[#0369A1]">
+                    {c.hash}
+                  </span>
+                  <p className="mt-1 text-xs font-medium text-[#111827]">{c.message}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-[#1E2531] bg-[#090C11] p-3 text-[11px] text-[#98A4B5]">
+          <div className="mt-5 rounded-xl bg-[#F6F7F9] p-3 text-xs font-medium">
             {unpushedCommits > 0 ? (
-              <span className="text-[#FCD34D]">
-                Local is ahead of GitHub by {unpushedCommits} commit(s).
+              <span className="text-[#B45309]">
+                ● {unpushedCommits} commit(s) not pushed yet
               </span>
             ) : (
-              <span className="text-[#6EE7A0]">Local &amp; GitHub are in sync ✓</span>
+              <span className="text-[#15803D]">✓ Local &amp; GitHub match</span>
             )}
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Simulated Terminal Activity */}
-      <div className="rounded-2xl border border-[#212834] bg-[#080A0E] p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#98A4B5]">
-          <TerminalIcon className="w-4 h-4 text-[#F05032]" />
-          Live Command Output Log
+      {/* Live Terminal Activity */}
+      <div className="terminal-well rounded-2xl p-5">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#CBD5E1]">
+          <TerminalIcon className="w-4 h-4 text-[#FF7A59]" />
+          Recent Command Activity
         </div>
-        <div className="mt-3 space-y-1.5 font-mono-code text-xs">
+        <div className="mt-2.5 space-y-1 font-mono-code text-xs">
           {terminalLog.map((entry, idx) => (
-            <div
-              key={`${idx}-${entry}`}
-              className={idx === 0 ? "text-[#E6EDF3]" : "text-[#657082]"}
-            >
+            <div key={`${idx}-${entry}`} className={idx === 0 ? "text-white" : "text-[#9CA3AF]"}>
               {entry}
             </div>
           ))}
@@ -517,8 +554,12 @@ function GitLifecycleSimulator() {
 }
 
 export default function GitWorkbench() {
+  const searchInputId = useId();
+  const notesInputId = useId();
+  const studioTabRef = useRef(null);
+  const simulatorTabRef = useRef(null);
+
   const [activeLessonId, setActiveLessonId] = useState(LESSONS[0].id);
-  const [phaseFilter, setPhaseFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeView, setActiveView] = useState("curriculum");
   const [revealedCheck, setRevealedCheck] = useState({});
@@ -528,10 +569,8 @@ export default function GitWorkbench() {
 
   const filteredLessons = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    if (!q) return LESSONS;
     return LESSONS.filter((lesson) => {
-      const matchesPhase = phaseFilter === "all" || lesson.phaseId === phaseFilter;
-      if (!matchesPhase) return false;
-      if (!q) return true;
       const commandText = lesson.commands.map((c) => `${c.cmd} ${c.label}`).join(" ");
       return (
         lesson.title.toLowerCase().includes(q) ||
@@ -540,12 +579,18 @@ export default function GitWorkbench() {
         commandText.toLowerCase().includes(q)
       );
     });
-  }, [phaseFilter, searchQuery]);
+  }, [searchQuery]);
+
+  const lessonsByPhase = useMemo(() => {
+    return PHASES.map((phase) => ({
+      ...phase,
+      lessons: filteredLessons.filter((l) => l.phaseId === phase.id),
+    })).filter((group) => group.lessons.length > 0);
+  }, [filteredLessons]);
 
   const activeLesson =
     LESSONS.find((l) => l.id === activeLessonId) ?? filteredLessons[0] ?? LESSONS[0];
   const activePhase = PHASES.find((p) => p.id === activeLesson.phaseId) ?? PHASES[0];
-  const activePhaseStyle = PHASE_STYLES[activePhase.accent];
 
   const activeIndex = LESSONS.findIndex((l) => l.id === activeLesson.id);
   const prevLesson = activeIndex > 0 ? LESSONS[activeIndex - 1] : null;
@@ -569,419 +614,418 @@ export default function GitWorkbench() {
     });
   }
 
+  function handleTabKeyDown(event) {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const next = activeView === "curriculum" ? "simulator" : "curriculum";
+      setActiveView(next);
+      if (next === "curriculum") {
+        studioTabRef.current?.focus();
+      } else {
+        simulatorTabRef.current?.focus();
+      }
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-workbench-grid text-[#EDF2F7]">
-      {/* Top Studio Header */}
-      <header className="sticky top-0 z-30 border-b border-[#212834] bg-[#090B0E]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F05032]/40 bg-[#F05032]/15 text-[#FF6E52] shadow-[0_0_24px_rgba(240,80,50,0.2)]">
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111827]">
+      <a href="#main-content" className="skip-link">
+        Skip to lesson content
+      </a>
+
+      {/* Minimal Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF2EF] text-[#D9381E]">
               <BranchIcon className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-lg font-bold tracking-tight text-white sm:text-xl">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-base font-bold tracking-tight text-[#111827] sm:text-lg">
                   Git &amp; GitHub Studio
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#273040] bg-[#131820] px-2.5 py-0.5 font-mono-code text-[11px] text-[#CBD5E1]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-                  HEAD -&gt; master
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#F1F3F6] px-2.5 py-0.5 font-mono-code text-xs font-medium text-[#374151]">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                  main · v1.0
                 </span>
               </div>
-              <p className="text-xs text-[#98A4B5]">
-                Ahmed&apos;s structured CodeWithHarry companion ·{" "}
-                <span className="font-mono-code text-[#CBD5E1]">git-github-learnings</span>
+              <p className="text-xs text-[#525E6E]">
+                Ahmed&apos;s CodeWithHarry Git &amp; GitHub Course
               </p>
             </div>
           </div>
 
-          {/* Right Controls: Progress + Mode Switch */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="hidden sm:flex items-center gap-3 rounded-xl border border-[#212834] bg-[#10141A] px-3.5 py-2">
-              <div className="text-right">
-                <div className="text-[11px] font-medium text-[#98A4B5]">Course Mastery</div>
-                <div className="font-mono-code text-xs font-semibold text-white">
-                  {completedCount}/{LESSONS.length} lessons ({progressPct}%)
-                </div>
-              </div>
-              <div className="h-2 w-24 overflow-hidden rounded-full bg-[#1C232E]">
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-2.5 text-xs">
+              <span className="font-medium text-[#525E6E]">Progress</span>
+              <span className="font-semibold text-[#111827]">
+                {completedCount}/{LESSONS.length}
+              </span>
+              <div
+                role="progressbar"
+                aria-label="Course progress"
+                aria-valuenow={progressPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-1.5 w-20 overflow-hidden rounded-full bg-[#E5E7EB]"
+              >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#F05032] to-[#22C55E] transition-all duration-300"
+                  className="h-full rounded-full bg-[#16A34A] transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
             </div>
 
-            <div className="inline-flex rounded-xl border border-[#212834] bg-[#10141A] p-1">
+            <div
+              role="tablist"
+              aria-label="Workspace mode"
+              onKeyDown={handleTabKeyDown}
+              className="inline-flex rounded-xl border border-[#D1D5DB] bg-[#F1F3F6] p-1"
+            >
               <button
+                ref={studioTabRef}
                 type="button"
+                role="tab"
+                id="tab-curriculum"
+                aria-selected={activeView === "curriculum"}
+                tabIndex={activeView === "curriculum" ? 0 : -1}
                 onClick={() => setActiveView("curriculum")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`studio-interactive relative min-h-8 rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
                   activeView === "curriculum"
-                    ? "bg-[#F05032] text-white shadow-sm"
-                    : "text-[#98A4B5] hover:text-white"
+                    ? "active-selection-mark bg-white text-[#111827] shadow-xs after:absolute after:inset-x-3 after:bottom-0 after:border-b-2 after:border-[#D9381E]"
+                    : "text-[#525E6E] hover:text-[#111827]"
                 }`}
               >
-                Lesson Studio
+                Lessons
               </button>
               <button
+                ref={simulatorTabRef}
                 type="button"
+                role="tab"
+                id="tab-simulator"
+                aria-selected={activeView === "simulator"}
+                tabIndex={activeView === "simulator" ? 0 : -1}
                 onClick={() => setActiveView("simulator")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`studio-interactive relative min-h-8 rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
                   activeView === "simulator"
-                    ? "bg-[#F05032] text-white shadow-sm"
-                    : "text-[#98A4B5] hover:text-white"
+                    ? "active-selection-mark bg-white text-[#111827] shadow-xs after:absolute after:inset-x-3 after:bottom-0 after:border-b-2 after:border-[#D9381E]"
+                    : "text-[#525E6E] hover:text-[#111827]"
                 }`}
               >
-                3-Stage Simulator
+                Visual Simulator
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[1220px] px-4 py-7 sm:px-6 lg:px-8 outline-none"
+      >
         {activeView === "simulator" ? (
-          <GitLifecycleSimulator />
+          <div role="tabpanel" aria-labelledby="tab-simulator">
+            <GitLifecycleSimulator />
+          </div>
         ) : (
-          <div className="space-y-6">
-            {/* Phase Filter & Search Strip */}
-            <section className="flex flex-col gap-3 rounded-2xl border border-[#212834] bg-[#10141A]/90 p-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPhaseFilter("all")}
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    phaseFilter === "all"
-                      ? "border-[#F05032]/50 bg-[#F05032]/15 text-white"
-                      : "border-[#232B38] bg-[#141922] text-[#98A4B5] hover:text-white"
-                  }`}
-                >
-                  All Phases ({LESSONS.length})
-                </button>
-                {PHASES.map((phase) => {
-                  const selected = phaseFilter === phase.id;
-                  const style = PHASE_STYLES[phase.accent];
-                  return (
-                    <button
-                      key={phase.id}
-                      type="button"
-                      onClick={() => setPhaseFilter(phase.id)}
-                      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                        selected
-                          ? style.badge
-                          : "border-[#232B38] bg-[#141922] text-[#98A4B5] hover:text-white"
-                      }`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-                      {phase.label}: {phase.title}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="relative w-full lg:w-72">
-                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#657082]" />
+          <div
+            role="tabpanel"
+            aria-labelledby="tab-curriculum"
+            className="flex flex-col gap-8 lg:flex-row lg:items-start"
+          >
+            {/* Clean Left Curriculum Sidebar */}
+            <aside
+              aria-label="Lesson list"
+              className="w-full shrink-0 rounded-2xl border border-[#E5E7EB] bg-white p-4 lg:sticky lg:top-24 lg:w-76"
+            >
+              <div className="relative">
+                <label htmlFor={searchInputId} className="sr-only">
+                  Search lessons or commands
+                </label>
+                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525E6E]" />
                 <input
+                  id={searchInputId}
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search commands (e.g. merge, stash)..."
-                  className="w-full rounded-xl border border-[#232B38] bg-[#0B0E13] py-2 pl-9 pr-3 text-xs text-[#EDF2F7] placeholder:text-[#657082] outline-none transition focus:border-[#F05032]"
+                  placeholder="Find a lesson or command..."
+                  className="w-full min-h-10 rounded-xl border border-[#94A3B8] bg-[#F6F7F9] py-2 pl-9 pr-3 text-xs font-medium text-[#111827] placeholder:text-[#525E6E]"
                 />
               </div>
-            </section>
 
-            {/* Asymmetric Two-Pane Lesson Workbench */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-              {/* Left Rail: Commit-Graph Lesson Navigator */}
-              <aside className="lg:col-span-4 xl:col-span-4 rounded-2xl border border-[#212834] bg-[#10141A]/95 p-4 lg:sticky lg:top-24">
-                <div className="flex items-center justify-between border-b border-[#1E2531] pb-3">
-                  <div>
-                    <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">
-                      Curriculum Graph
-                    </h2>
-                    <p className="text-xs text-[#98A4B5]">
-                      Select any commit node to study that lesson
+              <nav aria-label="Course chapters" className="mt-4">
+                <div className="curriculum-scroll max-h-[68vh] space-y-5 overflow-y-auto pr-1">
+                  {lessonsByPhase.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-[#525E6E]">
+                      No lessons match &ldquo;{searchQuery}&rdquo;.
                     </p>
-                  </div>
-                  <span className="rounded-lg border border-[#232B38] bg-[#161B23] px-2 py-1 font-mono-code text-[11px] text-[#98A4B5]">
-                    {filteredLessons.length} shown
-                  </span>
-                </div>
-
-                <div className="mt-4 max-h-[65vh] space-y-1.5 overflow-y-auto pr-1">
-                  {filteredLessons.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#273040] p-6 text-center text-xs text-[#98A4B5]">
-                      No lessons match &ldquo;{searchQuery}&rdquo;. Try another keyword.
-                    </div>
                   ) : (
-                    filteredLessons.map((lesson, idx) => {
-                      const active = lesson.id === activeLesson.id;
-                      const done = completedIds.includes(lesson.id);
-                      const lessonPhase = PHASES.find((p) => p.id === lesson.phaseId);
-                      const isLast = idx === filteredLessons.length - 1;
+                    lessonsByPhase.map((group) => (
+                      <div key={group.id}>
+                        <div className="px-2.5 text-[0.75rem] font-semibold text-[#525E6E]">
+                          {group.label} · {group.title}
+                        </div>
+                        <ul className="mt-1.5 space-y-1">
+                          {group.lessons.map((lesson) => {
+                            const active = lesson.id === activeLesson.id;
+                            const done = completedIds.includes(lesson.id);
 
-                      return (
-                        <button
-                          key={lesson.id}
-                          type="button"
-                          onClick={() => setActiveLessonId(lesson.id)}
-                          className={`relative flex w-full items-start gap-3.5 rounded-xl border p-3 text-left transition-all cursor-pointer ${
-                            active
-                              ? "border-[#F05032]/60 bg-[#171C26] shadow-[0_0_25px_rgba(240,80,50,0.08)]"
-                              : "border-transparent bg-transparent hover:border-[#242C3A] hover:bg-[#141922]"
-                          }`}
-                        >
-                          {/* Vertical commit rail */}
-                          <div className="relative flex flex-col items-center pt-1">
-                            <span
-                              className={`z-10 flex h-5 w-5 items-center justify-center rounded-full border transition ${
-                                done
-                                  ? "border-[#22C55E] bg-[#22C55E]/20 text-[#6EE7A0]"
-                                  : active
-                                    ? "border-[#F05032] bg-[#F05032]/25 text-[#FF856D] ring-4 ring-[#F05032]/20"
-                                    : "border-[#364154] bg-[#0B0E13] text-[#657082]"
-                              }`}
-                            >
-                              {done ? (
-                                <CheckIcon className="w-3 h-3" />
-                              ) : (
-                                <span
-                                  className={`h-1.5 w-1.5 rounded-full ${
-                                    active ? "bg-[#F05032]" : "bg-[#526075]"
+                            return (
+                              <li key={lesson.id}>
+                                <button
+                                  type="button"
+                                  aria-current={active ? "step" : undefined}
+                                  onClick={() => setActiveLessonId(lesson.id)}
+                                  className={`studio-interactive flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left cursor-pointer ${
+                                    active
+                                      ? "active-selection-mark border-l-[3px] border-[#D9381E] bg-[#F1F3F6] text-[#111827]"
+                                      : "text-[#374151] hover:bg-[#F6F7F9] hover:text-[#111827]"
                                   }`}
-                                />
-                              )}
-                            </span>
-                            {!isLast && (
-                              <span className="mt-1 h-9 w-[2px] rounded-full bg-[#222936]" />
-                            )}
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono-code text-[11px] text-[#98A4B5]">
-                                {lesson.number} · {lesson.hash}
-                              </span>
-                              <span className="text-[11px] text-[#657082]">{lesson.duration}</span>
-                            </div>
-                            <div
-                              className={`mt-0.5 text-sm font-semibold leading-snug ${
-                                active ? "text-white" : "text-[#CBD5E1]"
-                              }`}
-                            >
-                              {lesson.title}
-                            </div>
-                            <div className="mt-1 text-[11px] text-[#657082]">
-                              {lessonPhase?.label} · {lessonPhase?.title}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })
+                                >
+                                  <span
+                                    className={`font-mono-code text-xs shrink-0 ${
+                                      active
+                                        ? "font-bold text-[#D9381E]"
+                                        : "font-medium text-[#525E6E]"
+                                    }`}
+                                  >
+                                    {lesson.number}
+                                  </span>
+                                  <span
+                                    className={`flex-1 text-[0.875rem] leading-snug ${
+                                      active ? "font-semibold" : "font-medium"
+                                    }`}
+                                  >
+                                    {lesson.title}
+                                  </span>
+                                  {done && (
+                                    <span
+                                      aria-label="Completed"
+                                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]"
+                                    >
+                                      <CheckIcon className="w-3 h-3" />
+                                    </span>
+                                  )}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    ))
                   )}
                 </div>
-              </aside>
+              </nav>
+            </aside>
 
-              {/* Right Main Pane: Detailed Structured Lesson Studio */}
-              <section
-                key={activeLesson.id}
-                className="lg:col-span-8 xl:col-span-8 space-y-5 animate-enter"
-              >
-                {/* Lesson Hero Card */}
-                <div className="rounded-2xl border border-[#252E3D] bg-gradient-to-br from-[#121720] via-[#10141A] to-[#0D1016] p-6 sm:p-7">
+            {/* Calm Single-Column Lesson Sheet */}
+            <article
+              key={activeLesson.id}
+              aria-labelledby="lesson-hero-heading"
+              className="min-w-0 flex-1 max-w-[780px] animate-enter"
+            >
+              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-9 space-y-8">
+                {/* 0. Lesson Header */}
+                <header className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${activePhaseStyle.badge}`}
-                      >
-                        {activePhase.label} · {activePhase.title}
-                      </span>
-                      <span className="rounded-full border border-[#262F3E] bg-[#0B0E13] px-3 py-1 font-mono-code text-xs text-[#98A4B5]">
-                        commit {activeLesson.hash}
-                      </span>
-                      <span className="rounded-full border border-[#262F3E] bg-[#0B0E13] px-3 py-1 text-xs text-[#98A4B5]">
-                        ~{activeLesson.duration}
-                      </span>
-                    </div>
+                    <span className="text-xs font-semibold text-[#D9381E]">
+                      {activePhase.label} · {activePhase.title} · ~{activeLesson.duration}
+                    </span>
 
                     <button
                       type="button"
+                      aria-pressed={isCompleted}
                       onClick={() => toggleCompleted(activeLesson.id)}
-                      className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+                      className={`studio-interactive inline-flex min-h-10 items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold cursor-pointer ${
                         isCompleted
-                          ? "border-[#22C55E]/50 bg-[#22C55E]/15 text-[#6EE7A0] hover:bg-[#22C55E]/25"
-                          : "border-[#F05032]/50 bg-[#F05032] text-white hover:bg-[#FF6447]"
+                          ? "border-[#16A34A] bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]"
+                          : "border-[#D9381E] bg-[#D9381E] text-white hover:bg-[#B82D17]"
                       }`}
                     >
                       <CheckIcon className="w-4 h-4" />
-                      {isCompleted ? "Lesson Completed" : "Mark as Completed"}
+                      <span>{isCompleted ? "Completed" : "Mark Complete"}</span>
                     </button>
                   </div>
 
-                  <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                    Lesson {activeLesson.number}: {activeLesson.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm font-medium text-[#FF856D]">
-                    {activeLesson.subtitle}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#B6C2D2] sm:text-[15px]">
-                    {activeLesson.summary}
-                  </p>
-                </div>
-
-                {/* Section 1: Mental Model */}
-                <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-6">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
-                    <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
-                    01 · Mental Model
+                  <div>
+                    <h2
+                      id="lesson-hero-heading"
+                      className="lesson-hero-title font-bold text-[#111827]"
+                    >
+                      {activeLesson.number}. {activeLesson.title}
+                    </h2>
+                    <p className="mt-2 text-base font-medium text-[#374151]">
+                      <FormattedText text={activeLesson.subtitle} />
+                    </p>
+                    <p className="prose-measure mt-3 text-[0.9375rem] leading-[1.7] text-[#4B5563]">
+                      <FormattedText text={activeLesson.summary} />
+                    </p>
                   </div>
-                  <h3 className="mt-2 font-display text-lg font-bold text-white">
+                </header>
+
+                {/* 1. How It Works */}
+                <section className="border-t border-[#E5E7EB] pt-7">
+                  <span className="text-xs font-semibold text-[#0369A1]">1 · How It Works</span>
+                  <h3 className="lesson-section-heading mt-1.5 font-bold text-[#111827]">
                     {activeLesson.mentalModel.heading}
                   </h3>
-                  <ul className="mt-4 space-y-3">
+                  <ul className="mt-4 space-y-3.5">
                     {activeLesson.mentalModel.points.map((point, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-3 rounded-xl border border-[#1C222D] bg-[#0B0E13] p-3.5 text-sm leading-relaxed text-[#CBD5E1]"
+                        className="flex items-start gap-3 text-[0.9375rem] leading-[1.7] text-[#374151]"
                       >
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#38BDF8]/15 font-mono-code text-[11px] font-bold text-[#7DD3FC]">
+                        <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] font-mono-code text-xs font-bold text-[#0369A1]">
                           {idx + 1}
                         </span>
-                        <span>{point}</span>
+                        <span className="prose-measure">
+                          <FormattedText text={point} />
+                        </span>
                       </li>
                     ))}
                   </ul>
-                </div>
+                </section>
 
-                {/* Section 2: Essential Commands */}
-                <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF856D]">
-                      <TerminalIcon className="w-4 h-4 text-[#F05032]" />
-                      02 · Essential Commands
-                    </div>
-                    <span className="text-xs text-[#657082]">Click Copy to paste in PowerShell</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                {/* 2. Commands */}
+                <section className="border-t border-[#E5E7EB] pt-7">
+                  <span className="text-xs font-semibold text-[#D9381E]">
+                    2 · Essential Commands
+                  </span>
+                  <h3 className="lesson-section-heading mt-1.5 font-bold text-[#111827]">
+                    Commands to Know &amp; Copy
+                  </h3>
+                  <div className="mt-4 divide-y divide-[#E5E7EB]">
                     {activeLesson.commands.map((cmdItem) => (
-                      <CommandCard key={cmdItem.cmd} item={cmdItem} />
+                      <CommandRow key={cmdItem.cmd} item={cmdItem} />
                     ))}
                   </div>
-                </div>
+                </section>
 
-                {/* Section 3 & 4: Practice Lab + Pitfalls */}
-                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                  {/* Hands-On Practice Lab */}
-                  <div className="rounded-2xl border border-[#22C55E]/25 bg-[#0D1512] p-6">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6EE7A0]">
-                      <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
-                      03 · Practice Lab in This Repo
-                    </div>
-                    <h3 className="mt-2 font-display text-lg font-bold text-white">
-                      {activeLesson.lab.title}
-                    </h3>
-                    <ol className="mt-4 space-y-2.5">
-                      {activeLesson.lab.steps.map((step, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-3 text-sm leading-relaxed text-[#CBD5E1]"
-                        >
-                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#22C55E]/40 bg-[#22C55E]/15 font-mono-code text-[11px] font-semibold text-[#6EE7A0]">
-                            {i + 1}
-                          </span>
-                          <span>{step}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
+                {/* 3. Try It Yourself */}
+                <section className="rounded-2xl bg-[#F6F7F9] p-6">
+                  <span className="text-xs font-semibold text-[#15803D]">
+                    3 · Practice in This Repo
+                  </span>
+                  <h3 className="lesson-section-heading mt-1.5 font-bold text-[#111827]">
+                    <FormattedText text={activeLesson.lab.title} />
+                  </h3>
+                  <ol className="mt-4 space-y-3">
+                    {activeLesson.lab.steps.map((step, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-3 text-[0.9375rem] leading-[1.65] text-[#374151]"
+                      >
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] font-mono-code text-xs font-bold text-[#15803D]">
+                          {i + 1}
+                        </span>
+                        <span className="prose-measure">
+                          <FormattedText text={step} />
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
 
-                  {/* Common Pitfalls */}
-                  <div className="rounded-2xl border border-[#F59E0B]/25 bg-[#15120B] p-6">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FCD34D]">
-                      <AlertIcon className="w-4 h-4 text-[#F59E0B]" />
-                      04 · Watch-Outs &amp; Common Traps
-                    </div>
-                    <ul className="mt-4 space-y-3">
-                      {activeLesson.pitfalls.map((pitfall, i) => (
-                        <li
-                          key={i}
-                          className="rounded-xl border border-[#F59E0B]/20 bg-[#0F0D08] p-3.5 text-sm leading-relaxed text-[#E2D9C5]"
-                        >
-                          {pitfall}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                {/* 4. Watch Out For */}
+                <section className="border-t border-[#E5E7EB] pt-7">
+                  <span className="text-xs font-semibold text-[#B45309]">4 · Watch Out For</span>
+                  <h3 className="lesson-section-heading mt-1.5 font-bold text-[#111827]">
+                    Common Beginner Mistakes
+                  </h3>
+                  <ul className="mt-4 space-y-3">
+                    {activeLesson.pitfalls.map((pitfall, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-3 text-[0.9375rem] leading-[1.65] text-[#374151]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[#D97706]"
+                        />
+                        <span className="prose-measure">
+                          <FormattedText text={pitfall} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
 
-                {/* Section 5: Self-Check & Personal Video Notes */}
-                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                  <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-6">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#98A4B5]">
-                      05 · Quick Self-Check
-                    </div>
-                    <p className="mt-2.5 text-sm font-semibold text-white">
-                      {activeLesson.checkQuestion}
+                {/* 5. Quick Check & Notes */}
+                <section className="border-t border-[#E5E7EB] pt-7 space-y-6">
+                  <div>
+                    <span className="text-xs font-semibold text-[#525E6E]">5 · Quick Check</span>
+                    <p className="mt-1.5 text-[0.9375rem] font-semibold text-[#111827] leading-relaxed">
+                      <FormattedText text={activeLesson.checkQuestion} />
                     </p>
                     <button
                       type="button"
+                      aria-expanded={Boolean(revealedCheck[activeLesson.id])}
                       onClick={() =>
                         setRevealedCheck((prev) => ({
                           ...prev,
                           [activeLesson.id]: !prev[activeLesson.id],
                         }))
                       }
-                      className="mt-4 rounded-xl border border-[#2B3547] bg-[#161B23] px-3.5 py-2 text-xs font-semibold text-[#CBD5E1] transition hover:border-[#F05032]/50 hover:text-white cursor-pointer"
+                      className="studio-interactive mt-3 min-h-9 rounded-xl border border-[#94A3B8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F1F3F6] cursor-pointer"
                     >
-                      {revealedCheck[activeLesson.id] ? "Hide Answer" : "Reveal Answer"}
+                      {revealedCheck[activeLesson.id] ? "Hide Answer" : "Show Answer"}
                     </button>
                     {revealedCheck[activeLesson.id] && (
-                      <div className="mt-3 rounded-xl border border-[#22C55E]/30 bg-[#22C55E]/10 p-3.5 text-sm text-[#A7F3D0]">
-                        {activeLesson.checkAnswer}
+                      <div className="mt-3 rounded-xl bg-[#F0FDF4] p-4 text-[0.9375rem] leading-relaxed text-[#14532D]">
+                        <FormattedText text={activeLesson.checkAnswer} />
                       </div>
                     )}
                   </div>
 
-                  <div className="rounded-2xl border border-[#212834] bg-[#10141A] p-6">
+                  <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#98A4B5]">
-                        Ahmed&apos;s Lesson Notes
-                      </span>
-                      <span className="text-[11px] text-[#657082]">Auto-saved locally</span>
+                      <label
+                        htmlFor={notesInputId}
+                        className="text-xs font-semibold text-[#374151]"
+                      >
+                        Your Notes for Lesson {activeLesson.number}
+                      </label>
+                      <span className="text-xs text-[#525E6E]">Saved automatically</span>
                     </div>
                     <textarea
-                      rows={4}
+                      id={notesInputId}
+                      rows={3}
                       value={notesByLesson[activeLesson.id] ?? ""}
                       onChange={(e) => updateLessonNote(activeLesson.id, e.target.value)}
-                      placeholder="Jot down CodeWithHarry video timestamps, aha moments, or commands to remember..."
-                      className="mt-3 w-full resize-y rounded-xl border border-[#222A38] bg-[#090B0E] p-3 text-sm text-[#EDF2F7] placeholder:text-[#657082] outline-none transition focus:border-[#F05032]"
+                      placeholder="Write CodeWithHarry video timestamps or personal reminders..."
+                      className="mt-2 w-full resize-y rounded-xl border border-[#94A3B8] bg-[#F6F7F9] p-3 text-sm text-[#111827] placeholder:text-[#525E6E]"
                     />
                   </div>
-                </div>
+                </section>
 
-                {/* Previous / Next Footer */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#212834] bg-[#10141A] p-4">
+                {/* Prev / Next Navigation */}
+                <nav
+                  aria-label="Lesson navigation"
+                  className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-6"
+                >
                   <button
                     type="button"
                     disabled={!prevLesson}
                     onClick={() => prevLesson && setActiveLessonId(prevLesson.id)}
-                    className="rounded-xl border border-[#252E3D] bg-[#141922] px-4 py-2.5 text-xs font-semibold text-[#CBD5E1] transition hover:border-[#39465C] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="studio-interactive min-h-10 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F6F7F9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    &larr; {prevLesson ? `Lesson ${prevLesson.number}: ${prevLesson.title}` : "Start of Course"}
+                    &larr;{" "}
+                    {prevLesson ? `${prevLesson.number}. ${prevLesson.title}` : "First Lesson"}
                   </button>
                   <button
                     type="button"
                     disabled={!nextLesson}
                     onClick={() => nextLesson && setActiveLessonId(nextLesson.id)}
-                    className="rounded-xl border border-[#F05032]/50 bg-[#F05032]/15 px-4 py-2.5 text-xs font-semibold text-[#FF856D] transition hover:bg-[#F05032] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="studio-interactive min-h-10 rounded-xl bg-[#111827] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F2937] disabled:bg-[#EFF2F6] disabled:text-[#6B7280] disabled:cursor-not-allowed cursor-pointer"
                   >
-                    {nextLesson ? `Lesson ${nextLesson.number}: ${nextLesson.title}` : "Course Complete"} &rarr;
+                    {nextLesson ? `Next: ${nextLesson.number}. ${nextLesson.title}` : "All Done"}{" "}
+                    &rarr;
                   </button>
-                </div>
-              </section>
-            </div>
+                </nav>
+              </div>
+            </article>
           </div>
         )}
       </main>

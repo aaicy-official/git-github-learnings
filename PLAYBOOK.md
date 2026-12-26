@@ -19,8 +19,8 @@
   - ESLint `^10` (`eslint-config-next`)
 - **Key Files:**
   - `app/page.js` — Server entry rendering the interactive Git & GitHub Studio
-  - `app/layout.js` & `app/globals.css` — Typography (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`) and engineering-workbench dark theme
-  - `data/lessons.js` — Structured 4-phase, 10-lesson CodeWithHarry Git & GitHub curriculum
+  - `app/layout.js` & `app/globals.css` — Google `Poppins` + `JetBrains Mono` typography, white-gray light theme tokens, fluid `clamp()` hierarchy, and Modern Web Guidance accessibility/layout rules
+  - `data/lessons.js` — Structured 4-phase, 11-lesson CodeWithHarry Git & GitHub curriculum (including Git Tags & Pager)
   - `components/GitWorkbench.js` — Interactive Lesson Studio (commit-graph sidebar, copyable commands, practice labs, local notes) + 3-Stage Git Simulator
   - `.gitignore` — Default Next.js ignore rules (`node_modules`, `.next`, etc.)
   - `AGENTS.md` — Next.js generated agent instructions (note: `next dev` manages blocks inside this file)
@@ -47,23 +47,30 @@ Use this checklist to track topics as we go through the video:
 - [ ] **Undoing mistakes:** `git restore`, `git reset` (soft vs mixed vs hard), `git revert`
 - [ ] **Branching & merging:** `git branch`, `git switch` / `git checkout -b`, `git merge`
 - [ ] **Merge conflicts:** Intentionally creating and resolving a merge conflict
-- [ ] **GitHub setup:** Creating a GitHub repo, `git remote add origin`, `git branch -M main`, `git push -u origin main`
+- [x] **GitHub setup:** Created GitHub repo, `git remote add origin`, `git branch -M main`, `git push -u origin main`
 - [ ] **Sync & collaboration:** `git pull`, `git fetch`, `git clone`, Pull Requests (PRs)
-- [ ] **Bonus tools:** `git stash`, tags, and reading commit history cleanly
+- [x] **Bonus tools (Tags):** Annotated tags (`git tag -a`), inspecting (`git show --no-patch`, `git cat-file -t`), pager navigation (`:` / `q`), and pushing tags (`git push origin v1.0`)
 
 ---
 
 ## 5. Progress Log & Current State
-### Current Repo Snapshot (2026-12-25)
-- **Active branch:** `master`
-- **Last commit:** `f6e732c Initial commit from Create Next App`
-- **Remote configured:** None yet (`git remote -v` is empty)
-- **Uncommitted changes:**
-  - Modified: `app/page.js`, `app/layout.js`, `app/globals.css`
-  - Untracked: `AGENTS.md`, `PLAYBOOK.md`, `data/lessons.js`, `components/GitWorkbench.js`
+### Current Repo Snapshot (2026-12-26)
+- **Active branch:** `main`
+- **Last commit:** `731b2bb feat: add Git & GitHub Studio app and playbook`
+- **Remote configured:** `origin` -> `https://github.com/ahmedali839/git-github-learnings.git`
+- **Local tags:** `v1.0` (annotated tag on `731b2bb`: `"First Tag, Ahmed"`)
+- **Working tree:** Redesigned UI to white-gray light theme with Google Poppins typography, semantic word emphasis (`FormattedText`), and Modern Web Guidance accessibility/UX improvements (`app/layout.js`, `app/globals.css`, `data/lessons.js`, `components/GitWorkbench.js`, `PLAYBOOK.md`).
 
 ### Session Notes
+- **2026-12-26 (Evening UI Redesign):**
+  - Switched from dark obsidian theme to a crisp **white-gray light theme** (`#F4F5F7` canvas, `#FFFFFF` cards, `#E2E6ED` borders, high-contrast `#111827` / `#374151` ink) with dark terminal code wells (`color-scheme: dark`).
+  - Applied **Google `Poppins`** across all UI copy and added purposeful typographic scaling (fluid `clamp()` titles, bold command labels & semantic key terms, calm readable `65ch` prose, small metadata labels).
+  - Simplified the layout to a calm single-column editorial sheet (`max-w-[780px]`) with grouped phase navigation, removing cramped multi-column boxes and visual noise so every lesson reads smoothly.
 - **2026-12-25:**
   - Learned why `npx create next-app-latest` failed (space vs hyphen, `-latest` vs `@latest`) and why `npx create-next-app@latest .` failed inside `"Git Course Harry"` (npm package naming rules: no capital letters or spaces).
   - Created `git-github-learnings` Next.js app and `PLAYBOOK.md` as the persistent guide for future sessions.
-  - Built the **Git & GitHub Studio** UI (`data/lessons.js` + `components/GitWorkbench.js`) with all 10 structured lessons, copyable PowerShell/Git commands, repo-specific practice labs, auto-saved notes, and an interactive 3-Stage Git Simulator.
+  - Built the **Git & GitHub Studio** UI (`data/lessons.js` + `components/GitWorkbench.js`) with structured lessons, copyable PowerShell/Git commands, repo-specific practice labs, auto-saved notes, and an interactive 3-Stage Git Simulator.
+  - Linked `origin` (`ahmedali839/git-github-learnings.git`), renamed `master` -> `main`, committed `731b2bb`, and pushed to GitHub.
+- **2026-12-26:**
+  - Learned Git tags (lightweight vs annotated), created annotated tag `v1.0` (`"First Tag, Ahmed"`), learned why local tags require `git push origin <tag>` to appear on GitHub, how to inspect tag metadata (`git show v1.0 --no-patch`, `git tag -n`, `git cat-file -t`), and how to navigate/exit Git's `:` (`less`) pager with `q`.
+  - Added **Lesson 11: Git Tags, Releases & Reading Long Output** into `data/lessons.js` and aligned `GitWorkbench.js` to reflect `main` and `v1.0`.
