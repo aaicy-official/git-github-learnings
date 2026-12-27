@@ -11,7 +11,7 @@
 
 ## 2. Project & Repository Info
 - **Parent Workspace:** `d:\Code\rough\Git Course Harry`
-- **Git Repo & App Root:** `d:\Code\rough\Git Course Harry\git-github-learnings`
+- **Git Repo & App Root:** `d:\Code\rough\Git Course Harry\aaicy-official\git-github-learnings`
 - **Tech Stack (from `package.json`):**
   - Next.js `16.5.3` (App Router, `app/` directory)
   - React `19.3.1` / React DOM `19.3.1`
@@ -40,7 +40,7 @@
 Use this checklist to track topics as we go through the video:
 
 - [x] **Project setup:** Created Next.js app (`git-github-learnings`) with initial commit (`f6e732c`)
-- [ ] **Git identity setup:** Verify `git config user.name` and `git config user.email`
+- [x] **Git identity setup:** Configured local `user.name` (`aaicy-official`) and `user.email` (`ahmedbussinessyt1212@email.com`) plus `credential.useHttpPath true`
 - [ ] **Core workflow:** `git status`, `git add`, `git commit -m`, `git log`
 - [ ] **Inspecting changes:** `git diff`, `git show`
 - [ ] **Ignoring files:** Understanding `.gitignore`
@@ -49,19 +49,22 @@ Use this checklist to track topics as we go through the video:
 - [ ] **Merge conflicts:** Intentionally creating and resolving a merge conflict
 - [x] **GitHub setup:** Created GitHub repo, `git remote add origin`, `git branch -M main`, `git push -u origin main`
 - [ ] **Sync & collaboration:** `git pull`, `git fetch`, `git clone`, Pull Requests (PRs)
-- [x] **Bonus tools (Tags):** Annotated tags (`git tag -a`), inspecting (`git show --no-patch`, `git cat-file -t`), pager navigation (`:` / `q`), and pushing tags (`git push origin v1.0`)
+- [x] **Bonus tools (Tags):** Annotated tags (`git tag -a`), inspecting (`git show --no-patch`, `git cat-file -t`, `git ls-remote --tags origin`), pager navigation (`:` / `q`), pushing (`git push origin v1.0`), and deleting locally + remotely (`git tag -d` + `git push origin --delete`)
 
 ---
 
 ## 5. Progress Log & Current State
 ### Current Repo Snapshot (2026-12-26)
 - **Active branch:** `main`
-- **Last commit:** `731b2bb feat: add Git & GitHub Studio app and playbook`
-- **Remote configured:** `origin` -> `https://github.com/ahmedali839/git-github-learnings.git`
-- **Local tags:** `v1.0` (annotated tag on `731b2bb`: `"First Tag, Ahmed"`)
-- **Working tree:** Redesigned UI to white-gray light theme with Google Poppins typography, semantic word emphasis (`FormattedText`), and Modern Web Guidance accessibility/UX improvements (`app/layout.js`, `app/globals.css`, `data/lessons.js`, `components/GitWorkbench.js`, `PLAYBOOK.md`).
+- **Last commit:** `ce0f7fc learned git`
+- **Remote configured:** `origin` -> `https://github.com/aaicy-official/git-github-learnings.git`
+- **Local identity:** `user.name = aaicy-official`, `user.email = ahmedbussinessyt1212@email.com` (`credential.useHttpPath = true` globally)
+- **Working tree:** Updated Lesson 11 (`data/lessons.js`) and `PLAYBOOK.md` with remote tag checking (`git ls-remote --tags origin`) and remote tag deletion (`git push origin --delete v1.0`).
 
 ### Session Notes
+- **2026-12-26 (Account Migration & Remote Tag Deletion):**
+  - Migrated active workspace to `aaicy-official/git-github-learnings`, configured `credential.useHttpPath true` and local `aaicy-official` identity (`ahmedbussinessyt1212@email.com`).
+  - Learned why `git tag -d v1.0` deletes locally only while GitHub retains the tag, and documented `git ls-remote --tags origin` + `git push origin --delete v1.0` in Lesson 11 (`data/lessons.js`).
 - **2026-12-26 (Evening UI Redesign):**
   - Switched from dark obsidian theme to a crisp **white-gray light theme** (`#F4F5F7` canvas, `#FFFFFF` cards, `#E2E6ED` borders, high-contrast `#111827` / `#374151` ink) with dark terminal code wells (`color-scheme: dark`).
   - Applied **Google `Poppins`** across all UI copy and added purposeful typographic scaling (fluid `clamp()` titles, bold command labels & semantic key terms, calm readable `65ch` prose, small metadata labels).

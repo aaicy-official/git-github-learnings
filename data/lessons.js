@@ -7,7 +7,7 @@
 
 export const PHASES = [
   {
-    id: "Foundations",
+    id: "foundations",
     label: "Phase 01",
     title: "Foundations & Setup",
     accent: "ember",
@@ -603,7 +603,7 @@ export const LESSONS = [
       points: [
         "**Branches move; tags stay put:** Every commit moves `main` forward, while a tag like `v1.0` stays locked onto one exact commit forever.",
         "**Lightweight vs Annotated tags:** `git tag v0.1` is just a plain commit pointer (`commit`). `git tag -a v1.0 -m \"...\"` creates a full **annotated tag object** (`tag`) with tagger name, email, date, and message.",
-        "**GitHub Sync Rule:** Regular `git push` does **not** upload tags—you must run `git push origin v1.0` (or `--tags`) for GitHub's **Tags / Releases** tab to update.",
+        "**Both create & delete are local first:** Regular `git push` skips tags, and `git tag -d v1.0` only deletes locally. Use `git push origin v1.0` to publish, `git push origin --delete v1.0` to remove from GitHub, and `git ls-remote --tags origin` to check what GitHub currently holds.",
         "**Terminal Pager (`:`):** Long `git show` or `git log` output opens inside `less` paused at `:`. Press **`q`** to quit, **`Space` / `b`** to page, **`↑` / `↓`** to scroll, or `/word` to search.",
       ],
     },
@@ -615,8 +615,8 @@ export const LESSONS = [
       },
       {
         cmd: "git tag -n",
-        label: "List tags with messages",
-        detail: "Shows each local tag alongside its annotation summary line.",
+        label: "List local tags with messages",
+        detail: "Shows each local tag on your PC alongside its annotation summary.",
       },
       {
         cmd: "git show v1.0 --no-patch",
@@ -634,28 +634,39 @@ export const LESSONS = [
         detail: "Uploads `v1.0` to `origin` so GitHub's Tags/Releases page updates (`--tags` pushes all).",
       },
       {
+        cmd: "git ls-remote --tags origin",
+        label: "Check tags live on GitHub",
+        detail: "Queries `origin` directly so you can see which tags still exist on GitHub.",
+      },
+      {
         cmd: "git tag -d v1.0",
-        label: "Delete a local tag",
-        detail: "Removes the local tag. To delete on GitHub too, run `git push origin --delete v1.0`.",
+        label: "Delete a local tag only",
+        detail: "Removes `v1.0` from your PC only—GitHub keeps its copy until deleted remotely.",
+      },
+      {
+        cmd: "git push origin --delete v1.0",
+        label: "Delete a tag on GitHub (remote)",
+        detail: "Removes `v1.0` from `origin` so GitHub's Tags dashboard updates immediately.",
       },
     ],
     lab: {
-      title: "Tag, inspect, and publish `v1.0` in `git-github-learnings`",
+      title: "Tag, inspect, verify, and clean up `v1.0` on GitHub",
       steps: [
-        "Confirm you are inside `d:\\Code\\rough\\Git Course Harry\\git-github-learnings` (the parent folder has no `.git`).",
-        "Run `git tag -n` and `git show v1.0 --no-patch` to inspect your annotated tag metadata cleanly.",
-        "If full `git show v1.0` opens the `:` prompt, practice scrolling with `Space` / arrow keys and press **`q`** to exit.",
-        "Run `git push origin v1.0` and refresh GitHub -> **Tags** to see `v1.0` live.",
+        "Confirm you are inside `d:\\Code\\rough\\Git Course Harry\\aaicy-official\\git-github-learnings` (and verify the target repo with `git remote -v`).",
+        "Run `git tag -n` and `git show v1.0 --no-patch` to inspect local annotated tag metadata cleanly (press **`q`** if `less` pauses at `:`).",
+        "Push a tag with `git push origin v1.0`, then check what GitHub holds via `git ls-remote --tags origin`.",
+        "If you delete a tag locally (`git tag -d v1.0`), also run `git push origin --delete v1.0` and refresh GitHub -> **Tags**.",
       ],
     },
     pitfalls: [
-      "**Wrong working folder:** Running `git tag` inside parent `Git Course Harry` throws `fatal: not a git repository`—always `cd` into `git-github-learnings` first.",
-      "**Empty GitHub Tags dashboard:** Creating `v1.0` locally doesn't publish it—remember to run `git push origin v1.0`.",
+      "**Deleted locally, still on GitHub:** Running `git tag -d v1.0` prints `Deleted tag 'v1.0'`, but GitHub keeps it until you also run `git push origin --delete v1.0`.",
+      "**Empty GitHub Tags dashboard after local tag:** Local `git tag` never uploads automatically—always push explicitly with `git push origin <tag>`.",
+      "**Wrong folder or wrong remote:** Always verify `git remote -v` (and make sure you aren't in a parent folder with no `.git`).",
       "**Stuck at `:` prompt:** The terminal isn't frozen on long `git show` output—just press **`q`** to exit `less`.",
     ],
     checkQuestion:
-      "You created annotated tag `v1.0` locally, GitHub still shows no tags, and `git show v1.0` paused at `:`. What solves both?",
+      "You ran `git tag -d v1.0` and your terminal approved it, yet `v1.0` still appears on GitHub. Why, and what two commands verify and fix it?",
     checkAnswer:
-      "Press **`q`** to exit the `:` pager (or use `git show v1.0 --no-patch`), then run **`git push origin v1.0`** to publish it to GitHub.",
+      "`git tag -d` only deletes locally. Run **`git ls-remote --tags origin`** to inspect remote tags, then **`git push origin --delete v1.0`** to delete it on GitHub too.",
   },
 ];
