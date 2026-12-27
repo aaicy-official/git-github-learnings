@@ -11,42 +11,48 @@ export const PHASES = [
     label: "Phase 01",
     title: "Foundations & Setup",
     accent: "ember",
-    description: "Understand version control, configure your identity, and explore `.git`.",
+    description:
+      "Understand version control, configure your identity, and explore `.git`.",
   },
   {
     id: "daily-flow",
     label: "Phase 02",
     title: "Core Daily Workflow",
     accent: "emerald",
-    description: "Master staging, committing, reading diffs, `.gitignore`, and safe undo.",
+    description:
+      "Master staging, committing, reading diffs, `.gitignore`, and safe undo.",
   },
   {
     id: "branching",
     label: "Phase 03",
     title: "Branching & Conflicts",
     accent: "amber",
-    description: "Build features in parallel branches and resolve merge conflicts cleanly.",
+    description:
+      "Build features in parallel branches and resolve merge conflicts cleanly.",
   },
   {
     id: "github",
     label: "Phase 04",
     title: "GitHub & Collaboration",
     accent: "sky",
-    description: "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
+    description:
+      "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
   },
   {
-<<<<<<< HEAD
     id: "main",
     label: "Phase 04",
     title: "GitHub & Collaboration",
     accent: "main",
-=======
+    description:
+      "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
+  },
+  {
     id: "feature/login",
     label: "Phase 04",
     title: "GitHub & Collaboration",
     accent: "feature/login",
->>>>>>> 5208b76 (new obj in feature)
-    description: "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
+    description:
+      "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
   },
 ];
 
@@ -58,11 +64,13 @@ export const LESSONS = [
     phaseId: "foundations",
     duration: "12 min",
     title: "Git vs GitHub & Global Identity Setup",
-    subtitle: "Why version control exists and how Git stamps your name on every commit.",
+    subtitle:
+      "Why version control exists and how Git stamps your name on every commit.",
     summary:
       "Separate **Git** (your local version-control tool) from **GitHub** (cloud hosting and collaboration), verify your install, and configure your global `user.name` and `user.email`.",
     mentalModel: {
-      heading: "Think of Git as a Local Time Machine, and GitHub as Cloud Drive",
+      heading:
+        "Think of Git as a Local Time Machine, and GitHub as Cloud Drive",
       points: [
         "**Git runs 100% locally** on your Windows machine—even offline. It tracks snapshots of your code inside a hidden `.git` folder.",
         "**GitHub is a cloud platform** that hosts remote copies of your Git repositories and adds collaboration tools like **Pull Requests** and **Issues**.",
@@ -78,17 +86,20 @@ export const LESSONS = [
       {
         cmd: 'git config --global user.name "Ahmed"',
         label: "Set your commit author name",
-        detail: "Attaches your display name to commits across all repositories on this PC.",
+        detail:
+          "Attaches your display name to commits across all repositories on this PC.",
       },
       {
         cmd: 'git config --global user.email "you@example.com"',
         label: "Set your commit email",
-        detail: "Match the email linked to your **GitHub account** so commits link to your profile.",
+        detail:
+          "Match the email linked to your **GitHub account** so commits link to your profile.",
       },
       {
         cmd: "git config --list",
         label: "Inspect active config",
-        detail: "Displays all active Git settings, including `user.name` and `user.email`.",
+        detail:
+          "Displays all active Git settings, including `user.name` and `user.email`.",
       },
     ],
     lab: {
@@ -103,8 +114,10 @@ export const LESSONS = [
       "**Email mismatch:** Using a different email in `git config` than on GitHub still pushes code, but commits won't credit your GitHub avatar or contribution graph.",
       "**Mixing up Git vs GitHub:** You do **not** need internet access to run `git commit`, create branches, or inspect `git log`.",
     ],
-    checkQuestion: "If your Wi-Fi disconnects, can you still run `git commit` and `git log`?",
-    checkAnswer: "**Yes!** Both run locally against the `.git` folder on your disk.",
+    checkQuestion:
+      "If your Wi-Fi disconnects, can you still run `git commit` and `git log`?",
+    checkAnswer:
+      "**Yes!** Both run locally against the `.git` folder on your disk.",
   },
   {
     id: "02-init-and-dot-git",
@@ -113,7 +126,8 @@ export const LESSONS = [
     phaseId: "foundations",
     duration: "10 min",
     title: "Initializing a Repo & Anatomy of .git",
-    subtitle: "What `git init` actually creates and why Next.js already initialized this repo.",
+    subtitle:
+      "What `git init` actually creates and why Next.js already initialized this repo.",
     summary:
       "Learn how `git init` turns a plain folder into a tracked Git repository, what lives inside the hidden `.git` folder, and how to inspect the initial commit.",
     mentalModel: {
@@ -128,17 +142,20 @@ export const LESSONS = [
       {
         cmd: "git init",
         label: "Initialize a new repository",
-        detail: "Creates the hidden `.git` directory in the current folder to begin version tracking.",
+        detail:
+          "Creates the hidden `.git` directory in the current folder to begin version tracking.",
       },
       {
         cmd: "Get-ChildItem -Force",
         label: "Reveal hidden files in PowerShell",
-        detail: "Shows hidden items like `.git` and `.gitignore` that standard `dir` hides.",
+        detail:
+          "Shows hidden items like `.git` and `.gitignore` that standard `dir` hides.",
       },
       {
         cmd: "git status",
         label: "Check repository state",
-        detail: "Displays your active branch, staged files, unstaged edits, and untracked files.",
+        detail:
+          "Displays your active branch, staged files, unstaged edits, and untracked files.",
       },
     ],
     lab: {
@@ -153,8 +170,10 @@ export const LESSONS = [
       "**Wrong folder initialization:** Running `git init` inside `C:\\Users\\...` by accident—always verify your current path first.",
       "**Nested repositories:** Avoid putting `.git` inside another `.git` repo. Keep `.git` only at `git-github-learnings`, not the parent `Git Course Harry` folder.",
     ],
-    checkQuestion: "Where does Git store all your previous commits and branch pointers?",
-    checkAnswer: "Inside the hidden **`.git` directory** at the root of the repository.",
+    checkQuestion:
+      "Where does Git store all your previous commits and branch pointers?",
+    checkAnswer:
+      "Inside the hidden **`.git` directory** at the root of the repository.",
   },
   {
     id: "03-three-stage-workflow",
@@ -171,29 +190,33 @@ export const LESSONS = [
       points: [
         "**Working Directory:** Your live editable files on disk (such as `app/page.js`).",
         "**Staging Area (Index):** A preparation tray where you choose **exactly which edits** belong together in the next snapshot.",
-        "**Repository (`.git`):** Permanent, immutable history snapshots recorded when you run `git commit -m \"message\"`.",
+        '**Repository (`.git`):** Permanent, immutable history snapshots recorded when you run `git commit -m "message"`.',
       ],
     },
     commands: [
       {
         cmd: "git status",
         label: "Inspect what changed",
-        detail: "Shows **unstaged/untracked** files vs. **staged** files ready for your next commit.",
+        detail:
+          "Shows **unstaged/untracked** files vs. **staged** files ready for your next commit.",
       },
       {
         cmd: "git add PLAYBOOK.md",
         label: "Stage a specific file",
-        detail: "Places only `PLAYBOOK.md` into the staging tray for the upcoming commit.",
+        detail:
+          "Places only `PLAYBOOK.md` into the staging tray for the upcoming commit.",
       },
       {
         cmd: "git add .",
         label: "Stage all changes in folder",
-        detail: "Stages every modified, added, and deleted file here (while respecting `.gitignore`).",
+        detail:
+          "Stages every modified, added, and deleted file here (while respecting `.gitignore`).",
       },
       {
         cmd: 'git commit -m "feat: add interactive learning studio UI"',
         label: "Save a snapshot commit",
-        detail: "Records everything currently in the staging area with a clear descriptive message.",
+        detail:
+          "Records everything currently in the staging area with a clear descriptive message.",
       },
     ],
     lab: {
@@ -201,14 +224,15 @@ export const LESSONS = [
       steps: [
         "Run `git status` after editing two files (for example, `PLAYBOOK.md` and `app/page.js`).",
         "Stage only one file with `git add PLAYBOOK.md` and re-run `git status`—notice it is staged while the other remains unstaged.",
-        "Stage the remaining edits with `git add .` and run `git commit -m \"feat: ...\"`.",
+        'Stage the remaining edits with `git add .` and run `git commit -m "feat: ..."`.',
       ],
     },
     pitfalls: [
-      "**Forgetting `git add`:** Running `git commit -m \"...\"` right after editing tells you `no changes added to commit`.",
+      '**Forgetting `git add`:** Running `git commit -m "..."` right after editing tells you `no changes added to commit`.',
       "**Vague commit messages:** Avoid `'update'` or `'fix'`—describe *what* changed so future you can read `git log` quickly.",
     ],
-    checkQuestion: "Why does Git use a Staging Area instead of committing directly from your working files?",
+    checkQuestion:
+      "Why does Git use a Staging Area instead of committing directly from your working files?",
     checkAnswer:
       "So you can group **related edits into clean, logical commits** instead of bundling unrelated work together.",
   },
@@ -219,7 +243,8 @@ export const LESSONS = [
     phaseId: "daily-flow",
     duration: "14 min",
     title: "Inspecting History & Reading Diffs",
-    subtitle: "Time-traveling through commit logs and comparing line-by-line edits.",
+    subtitle:
+      "Time-traveling through commit logs and comparing line-by-line edits.",
     summary:
       "Read commit history cleanly, compare unstaged and staged edits line by line before committing, and inspect any previous snapshot.",
     mentalModel: {
@@ -234,7 +259,8 @@ export const LESSONS = [
       {
         cmd: "git log --oneline",
         label: "Compact commit history",
-        detail: "Displays one commit per line with short hash + commit message.",
+        detail:
+          "Displays one commit per line with short hash + commit message.",
       },
       {
         cmd: "git log --oneline --graph --all",
@@ -244,17 +270,20 @@ export const LESSONS = [
       {
         cmd: "git diff",
         label: "See unstaged edits",
-        detail: "Shows exact line-by-line edits made since your last `git add`.",
+        detail:
+          "Shows exact line-by-line edits made since your last `git add`.",
       },
       {
         cmd: "git diff --staged",
         label: "Review before committing",
-        detail: "Catch leftover debug statements or typos before creating a commit.",
+        detail:
+          "Catch leftover debug statements or typos before creating a commit.",
       },
       {
         cmd: "git show HEAD",
         label: "Inspect latest commit",
-        detail: "Displays author, timestamp, message, and full diff of the newest commit.",
+        detail:
+          "Displays author, timestamp, message, and full diff of the newest commit.",
       },
     ],
     lab: {
@@ -269,7 +298,8 @@ export const LESSONS = [
       "**Empty `git diff` surprise:** Once a file is staged with `git add`, `git diff` hides it—switch to `git diff --staged`.",
       "**Getting stuck in `git log`:** When history exceeds one screen, Git pauses inside `less`. Press **`q`** to exit.",
     ],
-    checkQuestion: "Which key exits the scrollable `git log` view in your terminal?",
+    checkQuestion:
+      "Which key exits the scrollable `git log` view in your terminal?",
     checkAnswer: "Press **`q`** (for quit).",
   },
   {
@@ -279,7 +309,8 @@ export const LESSONS = [
     phaseId: "daily-flow",
     duration: "18 min",
     title: "Ignoring Files & Undoing Mistakes Safely",
-    subtitle: "`.gitignore` rules, `git restore`, `git reset`, and `git revert`.",
+    subtitle:
+      "`.gitignore` rules, `git restore`, `git reset`, and `git revert`.",
     summary:
       "Keep heavy build folders (`node_modules`, `.next`) and secrets (`.env`) out of Git, and choose the safest undo command depending on where a change lives.",
     mentalModel: {
@@ -295,22 +326,26 @@ export const LESSONS = [
       {
         cmd: "git restore app/page.js",
         label: "Discard unstaged edits",
-        detail: "Resets `app/page.js` back to the last staged or committed snapshot.",
+        detail:
+          "Resets `app/page.js` back to the last staged or committed snapshot.",
       },
       {
         cmd: "git restore --staged app/page.js",
         label: "Unstage a file safely",
-        detail: "Removes the file from Staging Area while preserving your edits on disk.",
+        detail:
+          "Removes the file from Staging Area while preserving your edits on disk.",
       },
       {
         cmd: "git reset --soft HEAD~1",
         label: "Undo last commit, keep staged",
-        detail: "Moves the branch pointer back 1 commit while keeping all edits staged.",
+        detail:
+          "Moves the branch pointer back 1 commit while keeping all edits staged.",
       },
       {
         cmd: "git revert <commit-hash>",
         label: "Safely undo a pushed commit",
-        detail: "Creates a new reverse commit without rewriting shared GitHub history.",
+        detail:
+          "Creates a new reverse commit without rewriting shared GitHub history.",
       },
     ],
     lab: {
@@ -325,7 +360,8 @@ export const LESSONS = [
       "**Careless `git reset --hard`:** Permanently deletes uncommitted edits on disk—always double-check before running it.",
       "**Late `.gitignore` entries:** `.gitignore` ignores *untracked* files only. If a file was already committed, untrack it with `git rm --cached <file>`.",
     ],
-    checkQuestion: "Which command unstages a file without deleting the edits you wrote inside it?",
+    checkQuestion:
+      "Which command unstages a file without deleting the edits you wrote inside it?",
     checkAnswer: "`git restore --staged <filename>`",
   },
   {
@@ -335,7 +371,8 @@ export const LESSONS = [
     phaseId: "branching",
     duration: "15 min",
     title: "Branching Mastery: Parallel Workspaces",
-    subtitle: "Why branches are lightweight pointers and how to switch cleanly.",
+    subtitle:
+      "Why branches are lightweight pointers and how to switch cleanly.",
     summary:
       "Build new pages or experiments inside isolated branches so `main` stays stable and shippable at every moment.",
     mentalModel: {
@@ -350,12 +387,14 @@ export const LESSONS = [
       {
         cmd: "git branch",
         label: "List local branches",
-        detail: "Displays all local branches and marks your active branch with `*`.",
+        detail:
+          "Displays all local branches and marks your active branch with `*`.",
       },
       {
         cmd: "git switch -c feat/about-page",
         label: "Create & switch to branch",
-        detail: "Modern, clearer alternative to `git checkout -b feat/about-page`.",
+        detail:
+          "Modern, clearer alternative to `git checkout -b feat/about-page`.",
       },
       {
         cmd: "git switch main",
@@ -365,7 +404,8 @@ export const LESSONS = [
       {
         cmd: "git branch -d feat/about-page",
         label: "Delete a merged branch",
-        detail: "Safely deletes the branch once its commits are merged (`-D` forces deletion).",
+        detail:
+          "Safely deletes the branch once its commits are merged (`-D` forces deletion).",
       },
     ],
     lab: {
@@ -380,8 +420,10 @@ export const LESSONS = [
       "**Working directly on `main`:** Always create a feature branch before starting larger UI experiments.",
       "**Committing on the wrong branch:** Glance at `git status` before running `git commit`.",
     ],
-    checkQuestion: "What does `HEAD` point to during normal branch development?",
-    checkAnswer: "Your **currently checked-out branch**, which points to its latest commit.",
+    checkQuestion:
+      "What does `HEAD` point to during normal branch development?",
+    checkAnswer:
+      "Your **currently checked-out branch**, which points to its latest commit.",
   },
   {
     id: "07-merging-and-conflicts",
@@ -405,17 +447,20 @@ export const LESSONS = [
       {
         cmd: "git switch main",
         label: "Step 1: Enter receiving branch",
-        detail: "Always switch into the branch you want to merge **into** (`main`).",
+        detail:
+          "Always switch into the branch you want to merge **into** (`main`).",
       },
       {
         cmd: "git merge feat/practice-banner",
         label: "Step 2: Merge feature branch",
-        detail: "Integrates commits from `feat/practice-banner` into your active branch.",
+        detail:
+          "Integrates commits from `feat/practice-banner` into your active branch.",
       },
       {
         cmd: "git merge --abort",
         label: "Cancel a messy merge",
-        detail: "Safely aborts an unresolved conflict and restores both branches as they were.",
+        detail:
+          "Safely aborts an unresolved conflict and restores both branches as they were.",
       },
     ],
     lab: {
@@ -430,8 +475,10 @@ export const LESSONS = [
       "**Leaving conflict markers behind:** Forgetting to delete `<<<<<<<`, `=======`, or `>>>>>>>` breaks JavaScript/Next.js syntax.",
       "**Merging backward:** Make sure you are on `main` when merging a feature branch into `main`.",
     ],
-    checkQuestion: "After editing a conflicted file to keep the right code, what two commands finish the merge?",
-    checkAnswer: "`git add <file>` (to mark it resolved) followed by `git commit`.",
+    checkQuestion:
+      "After editing a conflicted file to keep the right code, what two commands finish the merge?",
+    checkAnswer:
+      "`git add <file>` (to mark it resolved) followed by `git commit`.",
   },
   {
     id: "08-github-remotes-push",
@@ -455,7 +502,8 @@ export const LESSONS = [
       {
         cmd: "git branch -M main",
         label: "Rename branch to main",
-        detail: "Renames your current branch to match GitHub's `main` convention.",
+        detail:
+          "Renames your current branch to match GitHub's `main` convention.",
       },
       {
         cmd: "git remote add origin https://github.com/ahmedali839/git-github-learnings.git",
@@ -496,7 +544,8 @@ export const LESSONS = [
     phaseId: "github",
     duration: "14 min",
     title: "Cloning, Fetching & Pulling Updates",
-    subtitle: "How `git fetch` differs from `git pull` and downloading repos with `git clone`.",
+    subtitle:
+      "How `git fetch` differs from `git pull` and downloading repos with `git clone`.",
     summary:
       "Download repositories onto any machine with `git clone`, inspect remote updates safely with `git fetch`, and sync changes with `git pull`.",
     mentalModel: {
@@ -511,17 +560,20 @@ export const LESSONS = [
       {
         cmd: "git clone https://github.com/<user>/<repo>.git",
         label: "Clone an existing repo",
-        detail: "Downloads project files, full Git history, and configures `origin` automatically.",
+        detail:
+          "Downloads project files, full Git history, and configures `origin` automatically.",
       },
       {
         cmd: "git fetch origin",
         label: "Check remote updates safely",
-        detail: "Updates remote tracking info without altering any local working file.",
+        detail:
+          "Updates remote tracking info without altering any local working file.",
       },
       {
         cmd: "git pull origin main",
         label: "Fetch & merge latest main",
-        detail: "Downloads new commits from GitHub and merges them into your current branch.",
+        detail:
+          "Downloads new commits from GitHub and merges them into your current branch.",
       },
     ],
     lab: {
@@ -536,7 +588,8 @@ export const LESSONS = [
       "**Pushing before pulling:** If GitHub has newer commits you haven't pulled yet, run `git pull` first so your push isn't rejected.",
       "**Cloning inside an existing Git folder:** Always clone into a clean parent folder.",
     ],
-    checkQuestion: "Which command checks if GitHub has new commits without touching your local working files?",
+    checkQuestion:
+      "Which command checks if GitHub has new commits without touching your local working files?",
     checkAnswer: "`git fetch`",
   },
   {
@@ -546,7 +599,8 @@ export const LESSONS = [
     phaseId: "github",
     duration: "18 min",
     title: "Pull Requests, Forks & Pro Habits",
-    subtitle: "Contributing to open source, code review, and stashing mid-work.",
+    subtitle:
+      "Contributing to open source, code review, and stashing mid-work.",
     summary:
       "Master the team and open-source collaboration cycle (**Fork -> Branch -> Commit -> Push -> Pull Request**) plus `git stash` for pausing unfinished edits.",
     mentalModel: {
@@ -561,22 +615,26 @@ export const LESSONS = [
       {
         cmd: "git push -u origin feat/my-feature",
         label: "Push a feature branch",
-        detail: "Uploads your branch so GitHub shows **Compare & pull request**.",
+        detail:
+          "Uploads your branch so GitHub shows **Compare & pull request**.",
       },
       {
         cmd: "git stash",
         label: "Shelve uncommitted edits",
-        detail: "Saves unfinished working edits onto a stack and leaves your working tree clean.",
+        detail:
+          "Saves unfinished working edits onto a stack and leaves your working tree clean.",
       },
       {
         cmd: "git stash pop",
         label: "Restore shelved edits",
-        detail: "Re-applies your latest stashed edits and removes them from the stash list.",
+        detail:
+          "Re-applies your latest stashed edits and removes them from the stash list.",
       },
       {
         cmd: "git branch -a",
         label: "List local & remote branches",
-        detail: "Shows both local branches and remote-tracking branches like `remotes/origin/main`.",
+        detail:
+          "Shows both local branches and remote-tracking branches like `remotes/origin/main`.",
       },
     ],
     lab: {
@@ -602,14 +660,15 @@ export const LESSONS = [
     phaseId: "github",
     duration: "15 min",
     title: "Git Tags, Releases & Reading Long Output",
-    subtitle: "Lightweight vs annotated tags, pushing tags to GitHub, and navigating the `:` pager.",
+    subtitle:
+      "Lightweight vs annotated tags, pushing tags to GitHub, and navigating the `:` pager.",
     summary:
       "Pin permanent version milestones like `v1.0` onto specific commits, inspect annotated tag metadata cleanly, push tags to update GitHub's dashboard, and exit Git's `:` viewer.",
     mentalModel: {
       heading: "A Branch Moves Forward; a Tag Pins One Exact Snapshot Forever",
       points: [
         "**Branches move; tags stay put:** Every commit moves `main` forward, while a tag like `v1.0` stays locked onto one exact commit forever.",
-        "**Lightweight vs Annotated tags:** `git tag v0.1` is just a plain commit pointer (`commit`). `git tag -a v1.0 -m \"...\"` creates a full **annotated tag object** (`tag`) with tagger name, email, date, and message.",
+        '**Lightweight vs Annotated tags:** `git tag v0.1` is just a plain commit pointer (`commit`). `git tag -a v1.0 -m "..."` creates a full **annotated tag object** (`tag`) with tagger name, email, date, and message.',
         "**Both create & delete are local first:** Regular `git push` skips tags, and `git tag -d v1.0` only deletes locally. Use `git push origin v1.0` to publish, `git push origin --delete v1.0` to remove from GitHub, and `git ls-remote --tags origin` to check what GitHub currently holds.",
         "**Terminal Pager (`:`):** Long `git show` or `git log` output opens inside `less` paused at `:`. Press **`q`** to quit, **`Space` / `b`** to page, **`↑` / `↓`** to scroll, or `/word` to search.",
       ],
@@ -618,42 +677,50 @@ export const LESSONS = [
       {
         cmd: 'git tag -a v1.0 -m "First Tag, Ahmed"',
         label: "Create an annotated tag",
-        detail: "Best for releases: stores tagger, timestamp, and message on `HEAD`.",
+        detail:
+          "Best for releases: stores tagger, timestamp, and message on `HEAD`.",
       },
       {
         cmd: "git tag -n",
         label: "List local tags with messages",
-        detail: "Shows each local tag on your PC alongside its annotation summary.",
+        detail:
+          "Shows each local tag on your PC alongside its annotation summary.",
       },
       {
         cmd: "git show v1.0 --no-patch",
         label: "Inspect tag info without diff",
-        detail: "Prints tagger, date, message, and commit summary without scrolling 1,700+ diff lines.",
+        detail:
+          "Prints tagger, date, message, and commit summary without scrolling 1,700+ diff lines.",
       },
       {
         cmd: "git cat-file -t v1.0",
         label: "Check tag type",
-        detail: "Outputs `tag` for an **annotated** tag or `commit` for a **lightweight** tag.",
+        detail:
+          "Outputs `tag` for an **annotated** tag or `commit` for a **lightweight** tag.",
       },
       {
         cmd: "git push origin v1.0",
         label: "Push tag to GitHub",
-        detail: "Uploads `v1.0` to `origin` so GitHub's Tags/Releases page updates (`--tags` pushes all).",
+        detail:
+          "Uploads `v1.0` to `origin` so GitHub's Tags/Releases page updates (`--tags` pushes all).",
       },
       {
         cmd: "git ls-remote --tags origin",
         label: "Check tags live on GitHub",
-        detail: "Queries `origin` directly so you can see which tags still exist on GitHub.",
+        detail:
+          "Queries `origin` directly so you can see which tags still exist on GitHub.",
       },
       {
         cmd: "git tag -d v1.0",
         label: "Delete a local tag only",
-        detail: "Removes `v1.0` from your PC only—GitHub keeps its copy until deleted remotely.",
+        detail:
+          "Removes `v1.0` from your PC only—GitHub keeps its copy until deleted remotely.",
       },
       {
         cmd: "git push origin --delete v1.0",
         label: "Delete a tag on GitHub (remote)",
-        detail: "Removes `v1.0` from `origin` so GitHub's Tags dashboard updates immediately.",
+        detail:
+          "Removes `v1.0` from `origin` so GitHub's Tags dashboard updates immediately.",
       },
     ],
     lab: {
