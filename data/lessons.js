@@ -35,10 +35,17 @@ export const PHASES = [
     description: "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
   },
   {
+<<<<<<< HEAD
     id: "main",
     label: "Phase 04",
     title: "GitHub & Collaboration",
     accent: "main",
+=======
+    id: "feature/login",
+    label: "Phase 04",
+    title: "GitHub & Collaboration",
+    accent: "feature/login",
+>>>>>>> 5208b76 (new obj in feature)
     description: "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
   },
 ];
