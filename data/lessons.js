@@ -34,6 +34,13 @@ export const PHASES = [
     accent: "sky",
     description: "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
   },
+  {
+    id: "main",
+    label: "Phase 04",
+    title: "GitHub & Collaboration",
+    accent: "main",
+    description: "Connect remotes, push/pull changes, fork repos, ship PRs, and tag releases.",
+  },
 ];
 
 export const LESSONS = [
